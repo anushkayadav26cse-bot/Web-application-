@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReCraft Studio — Upcycling Project Suggester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" data-nav="suggester">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="#244234"/>
+            <path d="M18 8C13.5 11.2 11 15.2 11 19.6C11 23.7 14.1 27 18 27C21.9 27 25 23.7 25 19.6C25 15.2 22.5 11.2 18 8Z" fill="#7FA07A"/>
+            <path d="M18 12V27M18 18L14 15M18 21.5L22 18.2" stroke="#F7F4EE" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>ReCraft Studio</strong>
+          <span>Upcycling Suggester</span>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Main sections">
+        <button class="nav-tab active" data-tab="suggester">Suggester</button>
+        <button class="nav-tab" data-tab="model-lab">Model Lab</button>
+        <button class="nav-tab" data-tab="impact">
+          Saved &amp; Impact
+          <span class="nav-badge" id="savedBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" id="surpriseBtn" title="Surprise me with a random creative idea">
+          Surprise Me
+        </button>
+        <button class="btn btn-primary btn-sm" id="openAddModalBtn">+ Add Idea</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== TAB 1: SUGGESTER ===================== -->
+    <section class="tab-panel active" id="tab-suggester">
+      <!-- Editorial Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">Multi-Factor Craft Recommender · v1.0</span>
+            <h1>Turn forgotten household items into <em>things you love.</em></h1>
+            <p class="hero-subtitle">
+              Select the materials on hand, set your time and tools, and our explainable scoring model ranks practical upcycling blueprints with step-by-step instructions and CO₂ impact estimates.
+            </p>
+            <div class="quick-presets">
+              <span class="preset-label">Try a combo:</span>
+              <button class="preset-chip" data-preset="glass_jar,tin_can">Jars + Tin Cans</button>
+              <button class="preset-chip" data-preset="denim,tshirt">Old Jeans + Tees</button>
+              <button class="preset-chip" data-preset="cardboard,newspaper">Cardboard + Paper</button>
+              <button class="preset-chip" data-preset="wood_pallet,ceramics">Wood + Chipped Mugs</button>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div id="heroIllustration"></div>
+            <div class="hero-floating-card">
+              <div class="float-metric">
+                <span class="float-val" id="heroCatalogCount">24</span>
+                <span class="float-lbl">Blueprints</span>
+              </div>
+              <div class="float-divider"></div>
+              <div class="float-metric">
+                <span class="float-val">5</span>
+                <span class="float-lbl">Model Factors</span>
+              </div>
+              <div class="float-divider"></div>
+              <div class="float-metric">
+                <span class="float-val" id="heroUserCo2">0.0 kg</span>
+                <span class="float-lbl">Your CO₂ Saved</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workbench Input Card -->
+      <section class="workbench-section">
+        <div class="container">
+          <div class="workbench-card">
+            <div class="workbench-top">
+              <div>
+                <h2 class="section-heading-sm">What do you want to upcycle today?</h2>
+                <p class="muted-text">Type items naturally (e.g. <em>"pasta jar, torn jeans, wine corks"</em>) or toggle materials below.</p>
+              </div>
+              <button class="btn-link" id="clearFiltersBtn">Reset all</button>
+            </div>
+
+            <!-- Natural-language search & parser bar -->
+            <div class="query-row">
+              <div class="query-input-wrap">
+                <svg class="query-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="M20 20L16.5 16.5" stroke-linecap="round"></path>
+                </svg>
+                <input
+                  type="text"
+                  id="materialInput"
+                  placeholder="Type items you have, separated by commas (e.g. glass jar, old sweater, corks)..."
+                  autocomplete="off"
+                />
+                <button class="btn btn-primary" id="parseQueryBtn">Add Items</button>
+              </div>
+              <button class="btn btn-accent" id="synthesizeBtn" title="Generate a custom procedural blueprint for your exact items">
+                Synthesize Custom Idea
+              </button>
+            </div>
+
+            <!-- Active selected chips -->
+            <div class="selected-tray" id="selectedTray" hidden>
+              <span class="tray-label">Selected:</span>
+              <div class="tray-chips" id="selectedChips"></div>
+            </div>
+
+            <!-- Material Picker Pills -->
+            <div class="material-picker" id="materialPicker" role="group" aria-label="Household materials"></div>
+
+            <!-- Constraints Row -->
+            <div class="constraints-grid">
+              <div class="field">
+                <label for="categorySelect">Goal / Category</label>
+                <select id="categorySelect"></select>
+              </div>
+              <div class="field">
+                <label for="skillSelect">Skill Level</label>
+                <select id="skillSelect">
+                  <option value="any">Any skill level</option>
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="timeSelect">Available Time</label>
+                <select id="timeSelect">
+                  <option value="any">Any duration</option>
+                  <option value="quick">Under 30 min</option>
+                  <option value="session">1–2 hours</option>
+                  <option value="weekend">Weekend project</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="toolSelect">Tools Available</label>
+                <select id="toolSelect">
+                  <option value="any">Any tools</option>
+                  <option value="none">No tools (hands only)</option>
+                  <option value="basic">Basic (scissors, glue)</option>
+                  <option value="craft">Craft / sewing kit</option>
+                  <option value="power">Power tools (drill, saw)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Grid -->
+      <section class="results-section">
+        <div class="container">
+          <div class="results-header">
+            <div>
+              <h2 class="results-title" id="resultsHeading">Recommended Blueprints</h2>
+              <p class="results-sub" id="resultsSummary">Ranked by your active model weights.</p>
+            </div>
+            <div class="results-controls">
+              <button class="btn btn-ghost btn-sm" id="jumpToModelBtn">Tune Model Weights →</button>
+              <label class="sort-wrap">
+                <span>Sort:</span>
+                <select id="sortSelect">
+                  <option value="match">Best Model Match</option>
+                  <option value="eco">Highest CO₂ Saved</option>
+                  <option value="time">Quickest First</option>
+                  <option value="savings">Most Money Saved</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Synthesized Idea Banner (shown when user invokes custom synthesizer) -->
+          <div id="synthesizedMount"></div>
+
+          <!-- Project Cards Grid -->
+          <div class="projects-grid" id="projectsGrid"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================== TAB 2: MODEL LAB ===================== -->
+    <section class="tab-panel" id="tab-model-lab">
+      <div class="container lab-container">
+        <div class="section-intro">
+          <span class="eyebrow">Explainable AI / Scoring Architecture</span>
+          <h2>Interactive Recommendation Model Lab</h2>
+          <p class="muted-text">
+            Adjust how strongly each criterion influences your upcycling suggestions. Changes immediately normalize to 100% and re-rank the live catalog below.
+          </p>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Sliders Card -->
+          <div class="card lab-card">
+            <div class="card-head-row">
+              <h3>Feature Weight Tuner</h3>
+              <button class="btn-link" id="resetWeightsBtn">Restore Defaults</button>
+            </div>
+
+            <div class="weight-bar-visual" id="weightStackedBar" aria-label="Normalized weight distribution"></div>
+
+            <div class="sliders-list" id="weightSliders"></div>
+
+            <div class="formula-box">
+              <div class="formula-title">Scoring Equation (Normalized Sum)</div>
+              <code id="formulaReadout">Score = 0.45·M + 0.15·T + 0.15·S + 0.15·D + 0.10·E</code>
+              <p class="formula-note">
+                Where <strong>M</strong> = Material overlap + family affinity + alias matching, <strong>T</strong> = Tool readiness, <strong>S</strong> = Skill compatibility, <strong>D</strong> = Duration fit, and <strong>E</strong> = CO₂ &amp; waste diversion score.
+              </p>
+            </div>
+          </div>
+
+          <!-- Live Sensitivity Preview -->
+          <div class="card lab-card">
+            <div class="card-head-row">
+              <h3>Live Top-5 Ranking Preview</h3>
+              <span class="mono-pill" id="previewContextPill">Active Inputs</span>
+            </div>
+            <p class="muted-text small-gap">
+              Drag any slider on the left to observe how the model shifts between material-exact ideas, quick wins, and high-impact builds.
+            </p>
+            <div class="preview-ranking-list" id="labPreviewList"></div>
+
+            <div class="pipeline-strip">
+              <div class="pipeline-step">
+                <span class="step-num">01</span>
+                <strong>Alias Parser</strong>
+                <span>Maps freeform words to 16 canonical materials</span>
+              </div>
+              <div class="pipeline-step">
+                <span class="step-num">02</span>
+                <strong>Weighted Scorer</strong>
+                <span>5 normalized factors produce a 0–100% score</span>
+              </div>
+              <div class="pipeline-step">
+                <span class="step-num">03</span>
+                <strong>Idea Synthesizer</strong>
+                <span>Procedural combiner covers rare custom inputs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: SAVED & IMPACT ===================== -->
+    <section class="tab-panel" id="tab-impact">
+      <div class="container impact-container">
+        <div class="section-intro">
+          <span class="eyebrow">Personal Sustainability Ledger</span>
+          <h2>Saved Projects &amp; Eco-Impact</h2>
+          <p class="muted-text">
+            Mark upcycling builds as completed to track the waste kept out of landfills, estimated CO₂ avoided, and money saved over buying new.
+          </p>
+        </div>
+
+        <div class="impact-kpis">
+          <div class="kpi-card">
+            <span class="kpi-label">Waste Diverted</span>
+            <strong class="kpi-value" id="kpiWaste">0.0 kg</strong>
+            <span class="kpi-sub">from landfill stream</span>
+          </div>
+          <div class="kpi-card kpi-forest">
+            <span class="kpi-label">CO₂e Avoided</span>
+            <strong class="kpi-value" id="kpiCo2">0.0 kg</strong>
+            <span class="kpi-sub" id="kpiCo2Equiv">≈ 0 km driving offset</span>
+          </div>
+          <div class="kpi-card kpi-clay">
+            <span class="kpi-label">Estimated Savings</span>
+            <strong class="kpi-value" id="kpiSaved">$0</strong>
+            <span class="kpi-sub">vs. buying comparable items</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Completed Builds</span>
+            <strong class="kpi-value" id="kpiCount">0</strong>
+            <span class="kpi-sub" id="kpiSavedCount">0 bookmarked for later</span>
+          </div>
+        </div>
+
+        <div class="impact-lists-grid">
+          <div class="card">
+            <div class="card-head-row">
+              <h3>Bookmarked Blueprints</h3>
+              <span class="mono-pill" id="bookmarkCountPill">0</span>
+            </div>
+            <div id="bookmarkedList" class="mini-project-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h3>Completed Projects</h3>
+              <button class="btn-link" id="resetLedgerBtn">Clear progress</button>
+            </div>
+            <div id="completedList" class="mini-project-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>ReCraft Studio</strong> · Interactive Upcycling Project Suggester Model
+      </div>
+      <div class="muted-text">
+        Client-side weighted scoring engine · Zero external tracking · Progress saved locally
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== PROJECT DETAIL MODAL ===================== -->
+  <div class="modal-backdrop" id="detailModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-close" data-close-modal="detailModal" aria-label="Close modal">×</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- ===================== ADD CUSTOM IDEA MODAL ===================== -->
+  <div class="modal-backdrop" id="addIdeaModal" hidden aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="addIdeaTitle">
+      <button class="modal-close" data-close-modal="addIdeaModal" aria-label="Close modal">×</button>
+      <div class="modal-pad">
+        <span class="eyebrow">Contribute to Catalog</span>
+        <h2 id="addIdeaTitle">Add Your Upcycling Idea</h2>
+        <p class="muted-text small-gap">Your idea is saved locally and instantly ranked by the recommendation model.</p>
+
+        <form id="addIdeaForm" class="form-stack">
+          <div class="field">
+            <label for="newTitle">Project Title *</label>
+            <input type="text" id="newTitle" required placeholder="e.g. Tin Can Desk Pen Carousel" />
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="newCategory">Category</label>
+              <select id="newCategory">
+                <option value="decor">Home Decor</option>
+                <option value="storage">Storage &amp; Organization</option>
+                <option value="garden">Garden &amp; Planters</option>
+                <option value="fashion">Fashion &amp; Wearables</option>
+                <option value="lighting">Lighting</option>
+                <option value="gifts">Gifts &amp; Crafts</option>
+                <option value="furniture">Furniture</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newSkill">Skill Level</label>
+              <select id="newSkill">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="newTime">Estimated Time (minutes)</label>
+              <input type="number" id="newTime" min="5" max="720" value="35" required />
+            </div>
+            <div class="field">
+              <label for="newTools">Tools Needed</label>
+              <select id="newTools">
+                <option value="none">No tools (hands only)</option>
+                <option value="basic" selected>Basic (scissors, glue)</option>
+                <option value="craft">Craft / sewing kit</option>
+                <option value="power">Power tools (drill, saw)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Primary Materials (pick 1–3) *</label>
+            <div class="form-chip-picker" id="newIdeaMaterials"></div>
+          </div>
+          <div class="field">
+            <label for="newSummary">Short Description *</label>
+            <textarea id="newSummary" rows="2" required placeholder="Describe the transformation and end use..."></textarea>
+          </div>
+          <div class="field">
+            <label for="newSteps">Steps (one per line) *</label>
+            <textarea id="newSteps" rows="4" required placeholder="Clean and prep materials&#10;Cut and shape components&#10;Assemble and finish"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-close-modal="addIdeaModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save to Suggester</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="model.js"></script>
+  <script src="illustrations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
